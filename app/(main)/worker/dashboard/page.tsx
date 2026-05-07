@@ -5,7 +5,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import DataTable, { STATUS_CONFIG, ColumnDef } from "@/app/(main)/components/DataTable";
-import { Clock01Icon, Alert01Icon, CheckmarkCircle01Icon, Wrench01Icon } from "hugeicons-react";
+import { Clock01Icon, Alert01Icon, CheckmarkCircle01Icon, Wrench01Icon, Alert02Icon } from "hugeicons-react";
 
 const MapView = dynamic(() => import("@/app/(main)/components/MapView"), { ssr: false });
 
@@ -49,16 +49,35 @@ export default function WorkerDashboard() {
   const router = useRouter();
   const [issues, setIssues] = useState<IssueRow[]>([]);
   const [fetching, setFetching] = useState(true);
+  const [fetchError, setFetchError] = useState("");
   const [tab, setTab] = useState<"open" | "mine">("open");
 
   useEffect(() => {
     if (loading) return;
     if (!user || user.role !== "WORKER") { router.replace("/"); return; }
-    fetch("/api/issues").then((r) => r.json()).then(setIssues).finally(() => setFetching(false));
+    fetch("/api/issues")
+      .then((r) => {
+        if (!r.ok) throw new Error(r.status === 401 ? "Session expired. Please log in again." : "Failed to load issues.");
+        return r.json();
+      })
+      .then(setIssues)
+      .catch((e: Error) => setFetchError(e.message))
+      .finally(() => setFetching(false));
   }, [user, loading, router]);
 
   if (loading || fetching) return (
     <div className="flex items-center justify-center py-20 text-text-tertiary text-sm">Loading…</div>
+  );
+
+  if (fetchError) return (
+    <div className="flex flex-col items-center justify-center py-24 gap-3 text-center">
+      <Alert02Icon size={28} className="text-red-400" />
+      <p className="font-semibold text-text-primary dark:text-neutral-100">Could not load issues</p>
+      <p className="text-sm text-text-secondary">{fetchError}</p>
+      <button onClick={() => window.location.reload()} className="mt-2 px-4 py-2 text-sm font-semibold bg-brand-700 text-white rounded-xl hover:bg-brand-800 transition cursor-pointer">
+        Retry
+      </button>
+    </div>
   );
 
   if (!user?.approved) {
