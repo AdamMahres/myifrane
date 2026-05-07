@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/middleware";
 import { updateProfile } from "@/controllers/authController";
+import { apiError } from "@/lib/api-error";
 
 export const PATCH = withAuth(async (req: NextRequest, session) => {
   try {
@@ -21,7 +22,6 @@ export const PATCH = withAuth(async (req: NextRequest, session) => {
       displayName: updated.displayName ?? null,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to update profile";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError(err, "Failed to update profile") }, { status: 400 });
   }
 });

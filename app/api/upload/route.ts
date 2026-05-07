@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/middleware";
 import { uploadImage } from "@/controllers/uploadController";
+import { apiError } from "@/lib/api-error";
 
 export const POST = withAuth(async (req: NextRequest) => {
   try {
@@ -19,7 +20,6 @@ export const POST = withAuth(async (req: NextRequest) => {
     const url = await uploadImage(file);
     return NextResponse.json({ url });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Upload failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: apiError(err, "Upload failed") }, { status: 500 });
   }
 });

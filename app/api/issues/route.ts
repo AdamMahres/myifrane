@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth, withRole } from "@/lib/middleware";
 import { getIssuesForSession, createIssue } from "@/controllers/issueController";
+import { apiError } from "@/lib/api-error";
 import { Role } from "@prisma/client";
 
 export const GET = withAuth(async (_req: NextRequest, session) => {
@@ -17,8 +18,7 @@ export const GET = withAuth(async (_req: NextRequest, session) => {
     const issues = await getIssuesForSession(session);
     return NextResponse.json(issues);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to fetch issues";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to fetch issues") }, { status: 500 });
   }
 });
 
@@ -28,7 +28,6 @@ export const POST = withRole([Role.USER], async (req: NextRequest, session) => {
     const issue = await createIssue(body, session);
     return NextResponse.json(issue, { status: 201 });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to create issue";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError(err, "Failed to create issue") }, { status: 400 });
   }
 });

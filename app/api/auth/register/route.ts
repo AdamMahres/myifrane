@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { register } from "@/controllers/authController";
 import { COOKIE_NAME } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,7 +19,6 @@ export async function POST(req: NextRequest) {
 
     return res;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Registration failed";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError(err, "Registration failed") }, { status: 400 });
   }
 }
